@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Restaurant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', 'Segoe UI', 'Roboto', sans-serif;
+            background-color: #0A0A0A;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: linear-gradient(180deg, #0A0A0A 0%, rgba(10, 10, 10, 0.95) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .notification-badge {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: #1A1A1A;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .notification-badge:hover {
+            background: #2A2A2A;
+            transform: scale(1.05);
+        }
+
+        .notification-badge .badge-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #FF4444;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 64px;
+            padding: 20px;
+            max-width: 1400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            margin-top: 24px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quick-action-btn {
+            background: #1A1A1A;
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+        }
+
+        .quick-action-btn:hover {
+            background: #2A2A2A;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quick-action-icon {
+            width: 48px;
+            height: 48px;
+            background: #D4A574;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .quick-action-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .quick-action-text p {
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 120px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            background: #2A2A2A;
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #D4A574;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #B0B0B0;
+            margin-bottom: 8px;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #4A9FFF;
+        }
+
+        .stat-trend.positive {
+            color: #4AFF88;
+        }
+
+        .stat-trend.negative {
+            color: #FF4A4A;
+        }
+
+        /* Card Carousel */
+        .card-carousel {
+            overflow-x: auto;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .card-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel-card {
+            flex: 0 0 90px;
+            height: 100px;
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .carousel-card:hover {
+            background: #2A2A2A;
+            transform: scale(1.05);
+        }
+
+        .carousel-card.active {
+            border-color: #4A9FFF;
+            background: #2A2A2A;
+        }
+
+        .carousel-card-icon {
+            width: 48px;
+            height: 48px;
+            background: #2A2A2A;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .carousel-card-label {
+            font-size: 12px;
+            text-align: center;
+            color: #B0B0B0;
+        }
+
+        /* Orders List */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .order-card {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            gap: 16px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .order-card:hover {
+            background: #2A2A2A;
+            transform: translateX(4px);
+        }
+
+        .order-image {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .order-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .order-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .order-subtitle {
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        .order-badge {
+            background: #D4A574;
+            color: #0A0A0A;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .order-badge.preparing {
+            background: #4A9FFF;
+            color: white;
+        }
+
+        .order-badge.ready {
+            background: #4AFF88;
+            color: #0A0A0A;
+        }
+
+        .order-badge.delivered {
+            background: #B0B0B0;
+            color: #0A0A0A;
+        }
+
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-time {
+            font-size: 12px;
+            color: #D4A574;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .order-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #D4A574;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: #1A1A1A;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chart-period {
+            display: flex;
+            gap: 8px;
+        }
+
+        .period-btn {
+            background: transparent;
+            border: none;
+            color: #B0B0B0;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .period-btn.active {
+            background: #D4A574;
+            color: #0A0A0A;
+            font-weight: 600;
+        }
+
+        .chart-canvas {
+            flex: 1;
+            position: relative;
+            margin-top: 16px;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 100%;
+            gap: 8px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 20px;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: translateY(-4px);
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: #B0B0B0;
+            white-space: nowrap;
+        }
+
+        .chart-bar-value {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: #D4A574;
+        }
+
+        /* Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .menu-item {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 12px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #2A2A2A;
+            transform: scale(1.02);
+        }
+
+        .menu-item-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .menu-item-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #FF4A4A;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .menu-item-badge.available {
+            background: #4AFF88;
+        }
+
+        .menu-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .menu-item-description {
+            font-size: 11px;
+            color: #B0B0B0;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #D4A574;
+        }
+
+        .menu-item-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        /* Alerts */
+        .alerts-container {
+            margin-bottom: 24px;
+        }
+
+        .alert {
+            background: #1A1A1A;
+            border-left: 4px solid #FF4A4A;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .alert.warning {
+            border-left-color: #FFB84A;
+        }
+
+        .alert.info {
+            border-left-color: #4A9FFF;
+        }
+
+        .alert-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .alert-message {
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        /* Table Section */
+        .table-container {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 12px 8px;
+            font-size: 12px;
+            color: #B0B0B0;
+            font-weight: 600;
+            border-bottom: 1px solid #2A2A2A;
+        }
+
+        .data-table td {
+            padding: 12px 8px;
+            font-size: 14px;
+            border-bottom: 1px solid #2A2A2A;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background: rgba(212, 165, 116, 0.05);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: #1A1A1A;
+            border-top: 1px solid #2A2A2A;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+            color: #707070;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            color: #B0B0B0;
+        }
+
+        .nav-item.active {
+            color: #D4A574;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 3px;
+            background: #D4A574;
+            border-radius: 0 0 3px 3px;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 16px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            color: #B0B0B0;
+        }
+
+        .progress-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #D4A574;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #2A2A2A;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Staff Grid */
+        .staff-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .staff-card {
+            background: #1A1A1A;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .staff-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .staff-info {
+            flex: 1;
+        }
+
+        .staff-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .staff-role {
+            font-size: 11px;
+            color: #B0B0B0;
+            margin-bottom: 4px;
+        }
+
+        .staff-status {
+            font-size: 10px;
+            color: #4AFF88;
+        }
+
+        .staff-status.offline {
+            color: #B0B0B0;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .staff-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .menu-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .staff-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Filter Chips */
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .filter-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            background: #1A1A1A;
+            border: 1px solid #2A2A2A;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-chip:hover {
+            background: #2A2A2A;
+        }
+
+        .filter-chip.active {
+            background: #D4A574;
+            color: #0A0A0A;
+            border-color: #D4A574;
+            font-weight: 600;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #2A2A2A;
+            border-top-color: #D4A574;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 88px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #D4A574 0%, #B8935F 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(212, 165, 116, 0.3);
+            transition: all 0.2s ease;
+            z-index: 999;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(212, 165, 116, 0.4);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🍽️ Dashboard</h1>
+        <div class="header-actions">
+            <div class="notification-badge" onclick="showNotifications()">
+                <span>🔔</span>
+                <span class="badge-count">3</span>
+            </div>
+            <div class="avatar">JD</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Home Section -->
+        <div id="home" class="section active">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="showSection('orders')">
+                    <div class="quick-action-icon">➕</div>
+                    <div class="quick-action-text">
+                        <h3>Nouvelle Commande</h3>
+                        <p>Ajouter rapidement</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('menu')">
+                    <div class="quick-action-icon">📦</div>
+                    <div class="quick-action-text">
+                        <h3>Gérer Stock</h3>
+                        <p>Inventaire</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('reports')">
+                    <div class="quick-action-icon">📊</div>
+                    <div class="quick-action-text">
+                        <h3>Voir Rapports</h3>
+                        <p>Analyses détaillées</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn" onclick="showSection('settings')">
+                    <div class="quick-action-icon">⚙️</div>
+                    <div class="quick-action-text">
+                        <h3>Paramètres</h3>
+                        <p>Configuration</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <h2 class="section-title">Métriques en temps réel</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div>
+                        <div class="stat-value">23</div>
+                        <div class="stat-label">Commandes actives</div>
+                        <div class="stat-trend positive">↑ 12% vs hier</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div>
+                        <div class="stat-value">4.2k€</div>
+                        <div class="stat-label">Ventes aujourd'hui</div>
+                        <div class="stat-trend positive">↑ 8.5%</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div>
+                        <div class="stat-value">4.8</div>
+                        <div class="stat-label">Satisfaction client</div>
+                        <div class="stat-trend positive">↑ 0.3</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div>
+                        <div class="stat-value">12min</div>
+                        <div class="stat-label">Temps moyen</div>
+                        <div class="stat-trend negative">↓ 3min</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <h2 class="section-title">Alertes & Notifications</h2>
+            <div class="alerts-container">
+                <div class="alert">
+                    <div class="alert-icon">🚨</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Commande urgente</div>
+                        <div class="alert-message">Table 5 - En attente depuis 25min</div>
+                    </div>
+                </div>
+                <div class="alert warning">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Stock faible</div>
+                        <div class="alert-message">Tomates cerises - 2kg restants</div>
+                    </div>
+                </div>
+                <div class="alert info">
+                    <div class="alert-icon">ℹ️</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Pic d'affluence prévu</div>
+                        <div class="alert-message">19h00-21h00 - 35 réservations</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Progress -->
+            <h2 class="section-title">Objectifs de vente</h2>
+            <div class="stat-card">
+                <div class="stat-label">Objectif journalier</div>
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span class="progress-label">4 200€ / 6 000€</span>
+                        <span class="progress-value">70%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 70%"></div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span class="progress-label">Objectif hebdomadaire</span>
+                        <span class="progress-value">82%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 82%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <h2 class="section-title">Commandes récentes</h2>
+            <div class="orders-list">
+                <div class="order-card">
+                    <div class="order-image">🍕</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Pizza Margherita</div>
+                                <div class="order-subtitle">Table 12 • #CMD-1234</div>
+                            </div>
+                            <div class="order-badge preparing">En préparation</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ 8min</div>
+                            <div class="order-price">24.50€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🍝</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Pâtes Carbonara</div>
+                                <div class="order-subtitle">Livraison • #CMD-1235</div>
+                            </div>
+                            <div class="order-badge ready">Prête</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ Prête</div>
+                            <div class="order-price">18.90€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🥗</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Salade César</div>
+                                <div class="order-subtitle">Table 7 • #CMD-1236</div>
+                            </div>
+                            <div class="order-badge delivered">Livrée</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ 15min</div>
+                            <div class="order-price">14.50€</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders" class="section">
+            <h2 class="section-title">Gestion des commandes</h2>
+            
+            <!-- Filter Chips -->
+            <div class="filter-chips">
+                <div class="filter-chip active" onclick="filterOrders('all')">Toutes (23)</div>
+                <div class="filter-chip" onclick="filterOrders('preparing')">En préparation (12)</div>
+                <div class="filter-chip" onclick="filterOrders('ready')">Prêtes (6)</div>
+                <div class="filter-chip" onclick="filterOrders('delivered')">Livrées (5)</div>
+            </div>
+
+            <!-- Orders List -->
+            <div class="orders-list">
+                <div class="order-card">
+                    <div class="order-image">🍔</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Burger Deluxe</div>
+                                <div class="order-subtitle">Table 3 • #CMD-1240</div>
+                            </div>
+                            <div class="order-badge preparing">En préparation</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ 5min</div>
+                            <div class="order-price">22.00€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🍕</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Pizza 4 Fromages</div>
+                                <div class="order-subtitle">Livraison • #CMD-1241</div>
+                            </div>
+                            <div class="order-badge preparing">En préparation</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ 12min</div>
+                            <div class="order-price">26.50€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🥘</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Paella Royale</div>
+                                <div class="order-subtitle">Table 8 • #CMD-1242</div>
+                            </div>
+                            <div class="order-badge ready">Prête</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ Prête</div>
+                            <div class="order-price">32.00€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🍜</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Ramen Végétarien</div>
+                                <div class="order-subtitle">Table 15 • #CMD-1243</div>
+                            </div>
+                            <div class="order-badge preparing">En préparation</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ 9min</div>
+                            <div class="order-price">16.90€</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-card">
+                    <div class="order-image">🥙</div>
+                    <div class="order-content">
+                        <div class="order-header">
+                            <div>
+                                <div class="order-title">Wrap Poulet</div>
+                                <div class="order-subtitle">Livraison • #CMD-1244</div>
+                            </div>
+                            <div class="order-badge ready">Prête</div>
+                        </div>
+                        <div class="order-footer">
+                            <div class="order-time">⏱️ Prête</div>
+                            <div class="order-price">12.50€</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff on Duty -->
+            <h2 class="section-title">Personnel en service</h2>
+            <div class="staff-grid">
+                <div class="staff-card">
+                    <div class="staff-avatar">MC</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Marie Curie</div>
+                        <div class="staff-role">Chef de cuisine</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">PD</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Pierre Dubois</div>
+                        <div class="staff-role">Serveur</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">SL</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Sophie Laurent</div>
+                        <div class="staff-role">Barmaid</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">AM</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Alex Martin</div>
+                        <div class="staff-role">Commis</div>
+                        <div class="staff-status offline">○ Pause</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Section -->
+        <div id="menu" class="section">
+            <h2 class="section-title">Menu & Inventaire</h2>
+            
+            <!-- Category Carousel -->
+            <div class="card-carousel">
+                <div class="carousel-card active">
+                    <div class="carousel-card-icon">🍕</div>
+                    <div class="carousel-card-label">Pizzas</div>
+                </div>
+                <div class="carousel-card">
+                    <div class="carousel-card-icon">🍝</div>
+                    <div class="carousel-card-label">Pâtes</div>
+                </div>
+                <div class="carousel-card">
+                    <div class="carousel-card-icon">🥗</div>
+                    <div class="carousel-card-label">Salades</div>
+                </div>
+                <div class="carousel-card">
+                    <div class="carousel-card-icon">🍔</div>
+                    <div class="carousel-card-label">Burgers</div>
+                </div>
+                <div class="carousel-card">
+                    <div class="carousel-card-icon">🍰</div>
+                    <div class="carousel-card-label">Desserts</div>
+                </div>
+                <div class="carousel-card">
+                    <div class="carousel-card-icon">🍹</div>
+                    <div class="carousel-card-label">Boissons</div>
+                </div>
+            </div>
+
+            <!-- Stock Alerts -->
+            <h2 class="section-title">Alertes de stock</h2>
+            <div class="alerts-container">
+                <div class="alert">
+                    <div class="alert-icon">📦</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Stock critique</div>
+                        <div class="alert-message">Mozzarella - 500g restants</div>
+                    </div>
+                </div>
+                <div class="alert warning">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <div class="alert-title">Stock faible</div>
+                        <div class="alert-message">Basilic frais - À réapprovisionner</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu Grid -->
+            <h2 class="section-title">Produits disponibles</h2>
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🍕
+                        <div class="menu-item-badge available">Disponible</div>
+                    </div>
+                    <div class="menu-item-title">Pizza Margherita</div>
+                    <div class="menu-item-description">Tomate, mozzarella, basilic</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">12.50€</div>
+                        <div class="menu-item-rating">⭐ 4.8</div>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🍕
+                        <div class="menu-item-badge available">Disponible</div>
+                    </div>
+                    <div class="menu-item-title">Pizza 4 Fromages</div>
+                    <div class="menu-item-description">Mozzarella, gorgonzola, chèvre</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">15.90€</div>
+                        <div class="menu-item-rating">⭐ 4.6</div>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🍕
+                        <div class="menu-item-badge">Rupture</div>
+                    </div>
+                    <div class="menu-item-title">Pizza Végétarienne</div>
+                    <div class="menu-item-description">Légumes grillés, olives</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">14.50€</div>
+                        <div class="menu-item-rating">⭐ 4.5</div>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🍝
+                        <div class="menu-item-badge available">Disponible</div>
+                    </div>
+                    <div class="menu-item-title">Pâtes Carbonara</div>
+                    <div class="menu-item-description">Crème, lardons, parmesan</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">13.90€</div>
+                        <div class="menu-item-rating">⭐ 4.9</div>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🍝
+                        <div class="menu-item-badge available">Disponible</div>
+                    </div>
+                    <div class="menu-item-title">Pâtes Bolognaise</div>
+                    <div class="menu-item-description">Sauce tomate, viande hachée</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">12.90€</div>
+                        <div class="menu-item-rating">⭐ 4.7</div>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-item-image">
+                        🥗
+                        <div class="menu-item-badge available">Disponible</div>
+                    </div>
+                    <div class="menu-item-title">Salade César</div>
+                    <div class="menu-item-description">Poulet, parmesan, croûtons</div>
+                    <div class="menu-item-footer">
+                        <div class="menu-item-price">11.50€</div>
+                        <div class="menu-item-rating">⭐ 4.4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports" class="section">
+            <h2 class="section-title">Analyses & Statistiques</h2>
+
+            <!-- Sales Chart -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Ventes de la semaine</div>
+                    <div class="chart-period">
+                        <button class="period-btn">Jour</button>
+                        <button class="period-btn active">Semaine</button>
+                        <button class="period-btn">Mois</button>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <div class="chart-bars">
+                        <div class="chart-bar" style="height: 65%">
+                            <div class="chart-bar-value">3.2k€</div>
+                            <div class="chart-bar-label">Lun</div>
+                        </div>
+                        <div class="chart-bar" style="height: 75%">
+                            <div class="chart-bar-value">3.8k€</div>
+                            <div class="chart-bar-label">Mar</div>
+                        </div>
+                        <div class="chart-bar" style="height: 55%">
+                            <div class="chart-bar-value">2.8k€</div>
+                            <div class="chart-bar-label">Mer</div>
+                        </div>
+                        <div class="chart-bar" style="height: 80%">
+                            <div class="chart-bar-value">4.0k€</div>
+                            <div class="chart-bar-label">Jeu</div>
+                        </div>
+                        <div class="chart-bar" style="height: 95%">
+                            <div class="chart-bar-value">4.8k€</div>
+                            <div class="chart-bar-label">Ven</div>
+                        </div>
+                        <div class="chart-bar" style="height: 100%">
+                            <div class="chart-bar-value">5.1k€</div>
+                            <div class="chart-bar-label">Sam</div>
+                        </div>
+                        <div class="chart-bar" style="height: 70%">
+                            <div class="chart-bar-value">3.5k€</div>
+                            <div class="chart-bar-label">Dim</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Performers -->
+            <h2 class="section-title">Produits les plus vendus</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Ventes</th>
+                            <th>Revenu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🍕 Pizza 4 Fromages</td>
+                            <td>145</td>
+                            <td>2,305€</td>
+                        </tr>
+                        <tr>
+                            <td>🍝 Pâtes Carbonara</td>
+                            <td>132</td>
+                            <td>1,835€</td>
+                        </tr>
+                        <tr>
+                            <td>🍔 Burger Deluxe</td>
+                            <td>98</td>
+                            <td>2,156€</td>
+                        </tr>
+                        <tr>
+                            <td>🥗 Salade César</td>
+                            <td>87</td>
+                            <td>1,000€</td>
+                        </tr>
+                        <tr>
+                            <td>🍕 Pizza Margherita</td>
+                            <td>76</td>
+                            <td>950€</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Performance Stats -->
+            <h2 class="section-title">Performance globale</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div>
+                        <div class="stat-value">28.5k€</div>
+                        <div class="stat-label">Ventes hebdomadaires</div>
+                        <div class="stat-trend positive">↑ 15.2%</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <div class="stat-value">342</div>
+                        <div class="stat-label">Clients servis</div>
+                        <div class="stat-trend positive">↑ 8.7%</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div>
+                        <div class="stat-value">83.4€</div>
+                        <div class="stat-label">Panier moyen</div>
+                        <div class="stat-trend positive">↑ 5.2€</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div>
+                        <div class="stat-value">95%</div>
+                        <div class="stat-label">Taux de satisfaction</div>
+                        <div class="stat-trend positive">↑ 2%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peak Hours -->
+            <h2 class="section-title">Heures de pointe</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Période</th>
+                            <th>Commandes</th>
+                            <th>Affluence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>🌅 12h00 - 14h00</td>
+                            <td>85</td>
+                            <td><span style="color: #D4A574;">●●●○○</span></td>
+                        </tr>
+                        <tr>
+                            <td>🌆 19h00 - 21h00</td>
+                            <td>142</td>
+                            <td><span style="color: #D4A574;">●●●●●</span></td>
+                        </tr>
+                        <tr>
+                            <td>🌃 21h00 - 23h00</td>
+                            <td>67</td>
+                            <td><span style="color: #D4A574;">●●○○○</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="section">
+            <h2 class="section-title">Paramètres & Configuration</h2>
+
+            <!-- Restaurant Info -->
+            <div class="stat-card">
+                <h3 style="font-size: 18px; margin-bottom: 16px;">Informations du restaurant</h3>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div>
+                        <div class="stat-label">Nom</div>
+                        <div style="color: white; font-size: 16px; margin-top: 4px;">Le Gourmet Français</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Adresse</div>
+                        <div style="color: white; font-size: 14px; margin-top: 4px;">25 Rue de la Paix, 75002 Paris</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Téléphone</div>
+                        <div style="color: white; font-size: 14px; margin-top: 4px;">+33 1 42 86 82 82</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Email</div>
+                        <div style="color: white; font-size: 14px; margin-top: 4px;">contact@legourmet.fr</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Opening Hours -->
+            <h2 class="section-title">Horaires d'ouverture</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Jour</th>
+                            <th>Service midi</th>
+                            <th>Service soir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Lundi</td>
+                            <td>Fermé</td>
+                            <td>19h00 - 23h00</td>
+                        </tr>
+                        <tr>
+                            <td>Mardi - Vendredi</td>
+                            <td>12h00 - 14h30</td>
+                            <td>19h00 - 23h00</td>
+                        </tr>
+                        <tr>
+                            <td>Samedi - Dimanche</td>
+                            <td>12h00 - 15h00</td>
+                            <td>19h00 - 00h00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Team Management -->
+            <h2 class="section-title">Équipe complète</h2>
+            <div class="staff-grid">
+                <div class="staff-card">
+                    <div class="staff-avatar">MC</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Marie Curie</div>
+                        <div class="staff-role">Chef de cuisine</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">PD</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Pierre Dubois</div>
+                        <div class="staff-role">Serveur principal</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">SL</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Sophie Laurent</div>
+                        <div class="staff-role">Barmaid</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">AM</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Alex Martin</div>
+                        <div class="staff-role">Commis de cuisine</div>
+                        <div class="staff-status offline">○ Repos</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">JB</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Julie Bernard</div>
+                        <div class="staff-role">Serveuse</div>
+                        <div class="staff-status offline">○ Repos</div>
+                    </div>
+                </div>
+                <div class="staff-card">
+                    <div class="staff-avatar">TD</div>
+                    <div class="staff-info">
+                        <div class="staff-name">Thomas Durand</div>
+                        <div class="staff-role">Plongeur</div>
+                        <div class="staff-status">● En service</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Settings -->
+            <h2 class="section-title">Configuration système</h2>
+            <div class="quick-actions">
+                <button class="quick-action-btn">
+                    <div class="quick-action-icon">💳</div>
+                    <div class="quick-action-text">
+                        <h3>Paiements</h3>
+                        <p>Configurer TPE</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn">
+                    <div class="quick-action-icon">🖨️</div>
+                    <div class="quick-action-text">
+                        <h3>Imprimantes</h3>
+                        <p>Gérer tickets</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn">
+                    <div class="quick-action-icon">🔔</div>
+                    <div class="quick-action-text">
+                        <h3>Notifications</h3>
+                        <p>Alertes & Sons</p>
+                    </div>
+                </button>
+                <button class="quick-action-btn">
+                    <div class="quick-action-icon">🔒</div>
+                    <div class="quick-action-text">
+                        <h3>Sécurité</h3>
+                        <p>Accès & Codes</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" onclick="showSection('orders')">
+        ➕
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="showSection('home')">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">Accueil</div>
+        </div>
+        <div class="nav-item" onclick="showSection('orders')">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">Commandes</div>
+        </div>
+        <div class="nav-item" onclick="showSection('menu')">
+            <div class="nav-icon">📖</div>
+            <div class="nav-label">Menu</div>
+        </div>
+        <div class="nav-item" onclick="showSection('reports')">
+            <div class="nav-icon">📊</div>
+            <div class="nav-label">Rapports</div>
+        </div>
+        <div class="nav-item" onclick="showSection('settings')">
+            <div class="nav-icon">⚙️</div>
+            <div class="nav-label">Paramètres</div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Find and activate the corresponding nav item
+            const navItems = document.querySelectorAll('.nav-item');
+            const sectionMap = {
+                'home': 0,
+                'orders': 1,
+                'menu': 2,
+                'reports': 3,
+                'settings': 4
+            };
+
+            if (sectionMap[sectionId] !== undefined) {
+                navItems[sectionMap[sectionId]].classList.add('active');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Filter Orders
+        function filterOrders(type) {
+            const chips = document.querySelectorAll('.filter-chip');
+            chips.forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Here you would filter the orders based on type
+            console.log('Filtering orders by:', type);
+        }
+
+        // Show Notifications
+        function showNotifications() {
+            alert('🔔 Notifications:\n\n• Nouvelle commande - Table 8\n• Stock faible - Mozzarella\n• Réservation confirmée - 20h00');
+        }
+
+        // Auto-update stats (simulated)
+        setInterval(() => {
+            // Update active orders count
+            const activeOrders = document.querySelector('.stat-value');
+            if (activeOrders && Math.random() > 0.7) {
+                const current = parseInt(activeOrders.textContent);
+                activeOrders.textContent = Math.max(15, current + Math.floor(Math.random() * 3) - 1);
+            }
+        }, 5000);
+
+        // Add click handlers to carousel cards
+        document.querySelectorAll('.carousel-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.carousel-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Initialize chart animation on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.chart-bar').forEach((bar, index) => {
+                bar.style.opacity = '0';
+                setTimeout(() => {
+                    bar.style.transition = 'all 0.5s ease';
+                    bar.style.opacity = '1';
+                }, index * 100);
+            });
+        });
+
+        // Period button handlers
+        document.querySelectorAll('.period-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // Here you would update the chart data
+            });
+        });
+
+        // Touch gesture for mobile swipe between sections
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 100;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                const sections = ['home', 'orders', 'menu', 'reports', 'settings'];
+                const activeSection = document.querySelector('.section.active');
+                const currentIndex = sections.indexOf(activeSection.id);
+
+                if (diff > 0 && currentIndex < sections.length - 1) {
+                    // Swipe left - next section
+                    showSection(sections[currentIndex + 1]);
+                } else if (diff < 0 && currentIndex > 0) {
+                    // Swipe right - previous section
+                    showSection(sections[currentIndex - 1]);
+                }
+            }
+        }
+
+        // Real-time clock in header (optional enhancement)
+        function updateClock() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            // Could add to header if desired
+        }
+
+        setInterval(updateClock, 1000);
+
+        // Service Worker for offline capability (optional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // navigator.serviceWorker.register('/sw.js'); // Uncomment if you create a service worker
+            });
+        }
+
+        console.log('🍽️ Dashboard Restaurant initialized');
+    </script>
+</body>
+</html>
